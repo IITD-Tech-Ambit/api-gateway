@@ -65,6 +65,13 @@ export default function proxyRoutes({ config, tokenVerifier, logger }) {
     };
 
     router.use(createProxyMiddleware({
+        pathFilter: prefix('/api/internal'),
+        target: config.upstreams.backend,
+        changeOrigin: true,
+        on: proxyHooks('backend')
+    }));
+
+    router.use(createProxyMiddleware({
         pathFilter: prefix('/api/auth'),
         target: config.upstreams.authService,
         changeOrigin: true,
