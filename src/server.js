@@ -60,6 +60,14 @@ function start() {
                 statusCode: tooLarge ? 413 : 400
             });
         }
+        if (error.statusCode === 400) {
+            return res.status(400).json({
+                success: false,
+                message: error.message,
+                errors: [{ message: error.message }],
+                statusCode: 400
+            });
+        }
         req.log?.error({ err: error }, 'unhandled error');
         res.status(error.statusCode || 502).json({
             error: 'Bad Gateway',

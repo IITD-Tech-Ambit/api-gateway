@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { imageUpload as upload } from '../middleware/upload.js';
+import { singleImage } from '../middleware/upload.js';
 
 import { sendSuccess, sendDirectoryError } from '../transcode/envelopes.js';
 import { createUnaryBridge } from './grpcBridge.js';
@@ -18,7 +18,7 @@ export default function suggestionsRoutes({ suggestion, deadline }) {
         defaultDeadline: deadline
     });
 
-    router.post('/', upload.single('screenshot'), (req, res) => call(req, res, {
+    router.post('/', singleImage('screenshot'), (req, res) => call(req, res, {
         client: 'suggestion', method: 'CreateSuggestion',
         request: {
             category: req.body?.category || '',

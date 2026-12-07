@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import { imageUpload as upload } from '../middleware/upload.js';
+import { singleImage } from '../middleware/upload.js';
 
 import { sendSuccess, sendDirectoryError } from '../transcode/envelopes.js';
 import * as d from '../transcode/directory.js';
@@ -20,7 +20,7 @@ export default function userRoutes({ user, deadline }) {
         defaultDeadline: deadline
     });
 
-    router.post('/register', upload.single('profile_img'), (req, res) => call(req, res, {
+    router.post('/register', singleImage('profile_img'), (req, res) => call(req, res, {
         client: 'user', method: 'Register',
         request: {
             name: req.body?.name || '',
@@ -38,7 +38,7 @@ export default function userRoutes({ user, deadline }) {
         finish: (response, r) => sendSuccess(r, { token: response.token || '' }, 'Login successful')
     }));
 
-    router.put('/edit', upload.single('profile_img'), (req, res) => call(req, res, {
+    router.put('/edit', singleImage('profile_img'), (req, res) => call(req, res, {
         client: 'user', method: 'EditUser',
         request: {
             name: req.body?.name,

@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import { imageUpload as upload } from '../middleware/upload.js';
+import { singleImage } from '../middleware/upload.js';
 
 import { sendSuccess, sendDirectoryError } from '../transcode/envelopes.js';
 import * as d from '../transcode/directory.js';
@@ -35,7 +35,7 @@ export default function contentRoutes({ content, deadline }) {
         });
     });
 
-    router.post('/', upload.single('hero_img'), (req, res) => call(req, res, {
+    router.post('/', singleImage('hero_img'), (req, res) => call(req, res, {
         client: 'content', method: 'CreateContent',
         request: {
             title: req.body?.title || '',
@@ -47,7 +47,7 @@ export default function contentRoutes({ content, deadline }) {
         finish: ok(d.mapJsonData, 'Content created successfully', 201)
     }));
 
-    router.put('/', upload.single('hero_img'), (req, res) => call(req, res, {
+    router.put('/', singleImage('hero_img'), (req, res) => call(req, res, {
         client: 'content', method: 'UpdateContent',
         request: {
             id: req.body?.id || '',
