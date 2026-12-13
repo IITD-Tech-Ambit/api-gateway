@@ -1,5 +1,7 @@
 import express, { Router } from 'express';
 
+import config from '../config.js';
+
 import { sendSearchError } from '../transcode/envelopes.js';
 import * as s from '../transcode/search.js';
 import { createUnaryBridge, notFoundError } from './grpcBridge.js';
@@ -33,6 +35,22 @@ export default function searchRoutes({ search, taxonomy, deadline }) {
     const raw = (map) => (response, res) => res.status(200).json(map(response));
 
     const v1 = Router({ mergeParams: true });
+
+    v1.get('/data-status', async (_req, res) => {
+        try {
+            const upstream = await fetch(`${config.upstreams.searchApi}/api/v1/data-status`, {
+                signal: AbortSignal.timeout(5000)
+            });
+            const body = await upstream.json();
+            res.set('Cache-Control', 'no-store');
+            res.status(upstream.ok ? 200 : upstream.status).json(
+                body && typeof body === 'object' ? body : { updatedAt: null }
+            );
+        } catch {
+            res.set('Cache-Control', 'no-store');
+            res.status(200).json({ updatedAt: null });
+        }
+    });
 
     v1.post('/search', json, (req, res) => {
         const b = req.body || {};
